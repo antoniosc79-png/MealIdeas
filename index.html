@@ -5,188 +5,135 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Pantry Planner</title>
     
-    <!-- PWA iOS Meta Tags: This is what tells iPhone to treat it like a real App -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="PantryPlan">
     
     <style>
         :root {
-            --bg-color: #f8f9fa;
+            --bg-color: #f1f2f6;
             --card-bg: #ffffff;
             --text-main: #2d3436;
-            --text-muted: #636e72;
+            --text-muted: #7f8c8d;
             --accent: #10ac84;
-            --accent-light: #e3faf4;
             --warning: #ee5253;
-            --border: #b2bec3;
+            --frozen-color: #0984e3;
+            --border: #dfe6e9;
         }
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            padding-top: env(safe-area-inset-top); /* Handles iPhone Notch */
+            margin: 0; padding: 0;
+            padding-top: env(safe-area-inset-top);
             -webkit-tap-highlight-color: transparent;
         }
         
         .app-container {
             max-width: 500px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 16px;
             box-sizing: border-box;
+            padding-bottom: 100px;
         }
         
-        header {
-            margin-bottom: 24px;
-            text-align: center;
-        }
-        h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--text-main); }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { margin: 0; font-size: 24px; font-weight: 800; }
         p.subtitle { margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted); }
         
-        /* Input section */
+        /* Input & Form Area */
         .add-item-box {
             background: var(--card-bg);
-            padding: 14px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-        }
-        input[type="text"] {
-            flex-grow: 1;
             padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 16px; /* 16px prevents iOS auto-zoom on focus */
-            background: #f1f2f6;
-            box-sizing: border-box;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
         }
-        input[type="text"]:focus {
-            outline: none;
-            background: #fff;
-            border-color: var(--accent);
+        .input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        input[type="text"] {
+            flex-grow: 1; padding: 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 16px; background: #f8f9fa;
         }
-        
+        select {
+            padding: 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 16px; background: #f8f9fa;
+            color: var(--text-main); width: 110px;
+        }
         .btn-add {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 0 18px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
+            background: var(--accent); color: white; border: none;
+            padding: 0 16px; border-radius: 8px; font-size: 16px;
+            font-weight: 600; cursor: pointer;
         }
         
-        /* List section */
-        .section-title {
-            font-size: 11px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            letter-spacing: 0.8px;
+        /* Category Sections */
+        .category-block { margin-bottom: 20px; }
+        .category-title {
+            font-size: 12px; font-weight: 700; text-transform: uppercase;
+            color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 6px;
         }
         
-        .ingredient-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 24px;
-        }
+        .ingredient-list { display: flex; flex-direction: column; gap: 6px; }
         
+        /* Interactive List Item Grid */
         .ingredient-item {
             background: var(--card-bg);
-            padding: 14px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            padding: 12px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
             border-left: 4px solid var(--border);
-            transition: border-color 0.2s;
         }
+        .ingredient-item.expiring { border-left-color: var(--warning); background: #fffafb; }
         
-        .ingredient-item.expiring {
-            border-left-color: var(--warning);
-            background: #fffafb;
-        }
-        
-        .item-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .item-left { display: flex; align-items: center; gap: 10px; flex-grow: 1; }
+        .item-controls { display: flex; align-items: center; gap: 12px; }
         
         /* Custom Checkbox */
-        .checkbox-container {
-            position: relative;
-            display: inline-block;
-            width: 22px;
-            height: 22px;
-        }
+        .checkbox-container { position: relative; display: inline-block; width: 22px; height: 22px; }
         .checkbox-container input { opacity: 0; width: 0; height: 0; }
         .checkmark {
-            position: absolute;
-            top: 0; left: 0;
-            height: 22px; width: 22px;
-            background-color: #eee;
-            border-radius: 6px;
-            cursor: pointer;
+            position: absolute; top: 0; left: 0; height: 22px; width: 22px;
+            background-color: #eee; border-radius: 6px; cursor: pointer;
         }
         .checkbox-container input:checked ~ .checkmark { background-color: var(--warning); }
         .checkmark:after {
             content: ""; position: absolute; display: none;
             left: 8px; top: 4px; width: 4px; height: 9px;
-            border: solid white; border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
+            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
         }
         .checkbox-container input:checked ~ .checkmark:after { display: block; }
         
-        .item-name { font-size: 16px; font-weight: 500; }
-        .expiring-label { font-size: 11px; color: var(--warning); font-weight: 600; margin-left: 6px;}
+        .item-name { font-size: 15px; font-weight: 500; }
+        .tag-frozen { font-size: 10px; font-weight: 700; background: #e1f5fe; color: var(--frozen-color); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
         
-        .btn-delete {
-            background: transparent;
-            color: #b2bec3;
-            border: none;
-            font-size: 18px;
-            cursor: pointer;
-            padding: 0 6px;
+        /* Badge Buttons */
+        .btn-freeze-toggle {
+            background: #eee; border: none; padding: 6px 8px; border-radius: 6px;
+            font-size: 13px; cursor: pointer; opacity: 0.4; transition: all 0.2s;
         }
-        .btn-delete:hover { color: var(--warning); }
+        .btn-freeze-toggle.active { background: #e1f5fe; opacity: 1; }
         
-        /* Action Button */
+        .btn-delete { background: transparent; color: #b2bec3; border: none; font-size: 16px; cursor: pointer; }
+        
+        /* Fixed Sticky Prompt Launcher */
+        .action-tray {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(241,242,246,1) 20%);
+            padding: 20px 16px; display: flex; justify-content: center;
+        }
         .btn-action {
-            background: var(--text-main);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background: var(--text-main); color: white; border: none;
+            width: 100%; max-width: 468px; padding: 16px; border-radius: 12px;
+            font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             cursor: pointer;
-            position: sticky;
-            bottom: 20px;
         }
-        .btn-action:active { transform: scale(0.98); }
         
-        /* Notification toast */
         .toast {
-            position: fixed;
-            bottom: 90px; left: 50%;
-            transform: translateX(-50%);
-            background: #2d3436; color: white;
-            padding: 10px 20px; border-radius: 20px;
-            font-size: 13px; font-weight: 600;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            display: none; z-index: 1000;
+            position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
+            background: #2d3436; color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; display: none; z-index: 1000;
         }
     </style>
 </head>
@@ -194,42 +141,67 @@
 
 <div class="app-container">
     <header>
-        <h1>Pantry Planner</h1>
-        <p class="subtitle">Check items that need to be used up first</p>
+        <h1>Kitchen Planner</h1>
+        <p class="subtitle">Select items to sync into custom AI meal layouts</p>
     </header>
 
-    <!-- Interactive Input Container -->
     <div class="add-item-box">
-        <input type="text" id="newItemInput" placeholder="Add ingredient (e.g. Chicken)">
-        <button class="btn-add" onclick="addItem()">Add</button>
+        <div class="input-row">
+            <input type="text" id="newItemInput" placeholder="Add (e.g. Salmon)">
+            <select id="categorySelect">
+                <option value="Meats">🥩 Meats</option>
+                <option value="Veggies">🥦 Veggies</option>
+                <option value="Sides">🍚 Sides</option>
+                <option value="Other">🥫 Other</option>
+            </select>
+            <button class="btn-add" onclick="addItem()">Add</button>
+        </div>
     </div>
 
-    <div class="section-title">My Kitchen Inventory</div>
-    <div id="inventoryContainer" class="ingredient-list"></div>
+    <div class="category-block" id="block-Meats">
+        <div class="category-title">🥩 Meats & Proteins</div>
+        <div id="list-Meats" class="ingredient-list"></div>
+    </div>
 
-    <!-- Sticky Main Action Call -->
+    <div class="category-block" id="block-Veggies">
+        <div class="category-title">🥦 Vegetables & Greens</div>
+        <div id="list-Veggies" class="ingredient-list"></div>
+    </div>
+
+    <div class="category-block" id="block-Sides">
+        <div class="category-title">🍚 Grains & Sides</div>
+        <div id="list-Sides" class="ingredient-list"></div>
+    </div>
+
+    <div class="category-block" id="block-Other">
+        <div class="category-title">🥫 Spices & Misc</div>
+        <div id="list-Other" class="ingredient-list"></div>
+    </div>
+</div>
+
+<div class="action-tray">
     <button class="btn-action" onclick="copyAIPrompt()">Generate AI Cooking Prompt</button>
 </div>
 
-<div id="toast" class="toast">Prompt copied! Paste into ChatGPT or Claude.</div>
+<div id="toast" class="toast">Prompt copied! Ready to paste.</div>
 
 <script>
-    // Loads saved inventory from phone's local memory automatically
-    let inventory = JSON.parse(localStorage.getItem('pantryInventory')) || [
-        { name: 'Chicken Breasts', useFirst: true },
-        { name: 'Spinach', useFirst: true },
-        { name: 'Black Beans', useFirst: false },
-        { name: 'Rice', useFirst: false }
+    // Hybrid local database build
+    let inventory = JSON.parse(localStorage.getItem('pantryInventoryV2')) || [
+        { name: 'Chicken Breasts', category: 'Meats', useFirst: true, frozen: false },
+        { name: 'Ground Beef', category: 'Meats', useFirst: false, frozen: true },
+        { name: 'Spinach', category: 'Veggies', useFirst: true, frozen: false },
+        { name: 'Broccoli', category: 'Veggies', useFirst: false, frozen: true },
+        { name: 'Rice', category: 'Sides', useFirst: false, frozen: false },
+        { name: 'Black Beans', category: 'Sides', useFirst: false, frozen: false }
     ];
 
-    function renderInventory() {
-        const container = document.getElementById('inventoryContainer');
-        container.innerHTML = '';
+    const categories = ['Meats', 'Veggies', 'Sides', 'Other'];
 
-        if (inventory.length === 0) {
-            container.innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted); font-size:14px;">Your pantry is currently empty.</div>';
-            return;
-        }
+    function renderInventory() {
+        categories.forEach(cat => {
+            document.getElementById(`list-${cat}`).innerHTML = '';
+        });
 
         inventory.forEach((item, index) => {
             const div = document.createElement('div');
@@ -239,24 +211,36 @@
                 <div class="item-left">
                     <label class="checkbox-container">
                         <input type="checkbox" ${item.useFirst ? 'checked' : ''} onchange="toggleUseFirst(${index})">
-                        <span class="checkmark" title="Mark as expiring soon"></span>
+                        <span class="checkmark"></span>
                     </label>
-                    <span class="item-name">${item.name} ${item.useFirst ? '<span class="expiring-label">USE SOON</span>' : ''}</span>
+                    <span class="item-name">${item.name} ${item.frozen ? '<span class="tag-frozen">FROZEN</span>' : ''}</span>
                 </div>
-                <button class="btn-delete" onclick="deleteItem(${index})">✕</button>
+                <div class="item-controls">
+                    <button class="btn-freeze-toggle ${item.frozen ? 'active' : ''}" onclick="toggleFrozen(${index})" title="Toggle Frozen state">❄️</button>
+                    <button class="btn-delete" onclick="deleteItem(${index})">✕</button>
+                </div>
             `;
-            container.appendChild(div);
+            
+            const targetList = document.getElementById(`list-${item.category || 'Other'}`);
+            if (targetList) targetList.appendChild(div);
         });
         
-        localStorage.setItem('pantryInventory', JSON.stringify(inventory));
+        localStorage.setItem('pantryInventoryV2', JSON.stringify(inventory));
     }
 
     function addItem() {
         const input = document.getElementById('newItemInput');
+        const catSelect = document.getElementById('categorySelect');
         const name = input.value.trim();
         if (!name) return;
         
-        inventory.push({ name: name, useFirst: false });
+        inventory.push({
+            name: name,
+            category: catSelect.value,
+            useFirst: false,
+            frozen: false
+        });
+        
         input.value = '';
         renderInventory();
     }
@@ -266,34 +250,36 @@
         renderInventory();
     }
 
+    function toggleFrozen(index) {
+        inventory[index].frozen = !inventory[index].frozen;
+        renderInventory();
+    }
+
     function deleteItem(index) {
         inventory.splice(index, 1);
         renderInventory();
     }
 
-    // Compiles a fully optimized prompt matching the user's specific items
     function copyAIPrompt() {
-        if (inventory.length === 0) {
-            alert('Please add some items to your inventory first!');
+        const activeItems = inventory.filter(i => i.useFirst);
+        if (activeItems.length === 0) {
+            alert('Please check at least one ingredient to build a meal around!');
             return;
         }
 
-        const useUrgent = inventory.filter(i => i.useFirst).map(i => i.name);
-        const stableItems = inventory.filter(i => !i.useFirst).map(i => i.name);
+        let promptText = "Act as an expert home chef. I want a 3-day dinner meal plan focused on utilizing a specific set of target ingredients from my kitchen.\n\n";
+        promptText += "Here are the selected ingredients I want to use:\n";
         
-        let promptText = "Act as an expert home chef. I need a 3-day dinner meal plan based strictly on ingredients I currently have in stock.\n\n";
+        categories.forEach(cat => {
+            const catItems = activeItems.filter(i => i.category === cat);
+            if (catItems.length > 0) {
+                const names = catItems.map(i => i.name + (i.frozen ? " (currently frozen)" : ""));
+                promptText += `- ${cat}: ${names.join(', ')}\n`;
+            }
+        });
         
-        if (useUrgent.length > 0) {
-            promptText += `CRITICAL: Prioritize using these ingredients immediately as they are expiring soon: ${useUrgent.join(', ')}.\n`;
-        }
-        
-        if (stableItems.length > 0) {
-            promptText += `You can also utilize these stable ingredients from my kitchen: ${stableItems.join(', ')}.\n`;
-        }
-        
-        promptText += "\nFormulate 3 practical dinner recipes. Keep the directions brief and structured. At the very bottom, compile a clean text-based shopping checklist of any small supplementary items (like condiments or basic produce) that I might need to pick up to complete these meals.";
+        promptText += "\nFormulate 3 distinct dinner recipes based on these parameters. Account for thawing if ingredients are marked frozen. Keep directions brief and structured. Below the recipes, list a clean text grocery shopping checklist for any basic supplementary items needed to finish the dishes.";
 
-        // Copies directly to the mobile device clipboard engine
         navigator.clipboard.writeText(promptText).then(() => {
             const toast = document.getElementById('toast');
             toast.style.display = 'block';
@@ -301,7 +287,6 @@
         });
     }
 
-    // Double check key codes for standard desktop use
     document.getElementById('newItemInput').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') addItem();
     });
